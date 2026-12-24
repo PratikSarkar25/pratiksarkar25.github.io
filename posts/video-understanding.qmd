@@ -1,0 +1,30 @@
+---
+title: "How VideoChat3 reads a video"
+date: 2026-12-24
+topic: Computer Vision
+cover: video
+summary: "What a model can learn from sampled frames, and what happens when a key moment falls between them."
+repo: Video-Understanding-with-Multimodal-Large-Language-Models-VideoChat3-
+---
+Someone puts a cup down, pours water, and closes a bottle. Ask what happened after the pour and the model needs to distinguish three events involving almost the same objects.
+
+For our ADLCS course project at RKMVERI, Rik Halder and I studied TimeSuite and VideoChat3. Our Gradio demo uses pretrained VideoChat3 weights to answer questions about an uploaded clip.
+
+## The cost of sampling
+
+A 30-second video recorded at 30 frames per second contains 900 frames. Taking a frame every second cuts that to 30. The reduction also creates blind spots. A hand reaching for a bottle cap for just 200 milliseconds can be missed entirely.
+
+A useful test is to run two questions against the same clip. First ask which objects appear on the table. Then ask which object moved first. A good answer to the first question tells us very little about the second.
+
+## From pixels to an answer
+
+The vision encoder turns patches of each sampled frame into features. A projection step maps visual features into a form that the language model can use alongside the question. The sequence carries temporal information so the model can relate an event to earlier and later observations.
+
+## A small evaluation protocol
+
+1. Pick a short clip with two visually distinct actions and record their order by hand.
+2. Reverse the clip and check whether the correct answer changes.
+3. Try several frame budgets with the same prompt and decoding settings.
+4. Save the sampled frames, model response, latency and peak memory for every run.
+
+If a model gives the same answer in both directions, inspect the frames first. The sampler might have discarded the only evidence that could distinguish the two sequences.

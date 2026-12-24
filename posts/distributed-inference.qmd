@@ -1,0 +1,31 @@
+---
+title: "Splitting an LLM across machines"
+date: 2026-12-24
+topic: Deep Learning
+summary: "A simple bandwidth calculation for running inference on multiple devices."
+cover: cluster
+repo: Distribued-Llama--Distributed-Inference-Of-Large-Language-Models
+---
+A model that cannot fit in one machine's memory may fit across several. In my Distributed Llama project, the coordinating machine and workers exchange intermediate activations over a network. That makes the network part of the inference budget.
+
+## Count the bytes first
+
+Suppose a boundary between two parts of a model carries 4,096 values per token. At two bytes per value, one token needs 8,192 bytes at that boundary. A block of 512 tokens takes 4 MiB.
+
+```python
+width, bytes_per_value, tokens = 4096, 2, 512
+payload = width * bytes_per_value * tokens
+print(payload / 2**20)  # 4 MiB
+```
+
+On an ideal 1 Gbit/s link, that block takes about 33.6 milliseconds to transmit. This is a lower bound for a single transfer. It leaves out software overhead, protocol headers and contention. Actual traffic also depends on the partitioning strategy.
+
+## Compare two phases
+
+During prompt processing, the system can send activations in larger batches. During autoregressive decoding, generating one token depends on previous tokens. The time spent waiting for a small message can then matter more than the size of that message.
+
+## What I would measure
+
+I would record time to first token separately from tokens per second after generation starts. A single average hides whether the wait comes from the initial prompt, repeated synchronization, or both.
+
+To isolate the cost of communication, keep the model weights, quantization, prompt and output length fixed. Change only the number of workers or the network link in a given comparison.

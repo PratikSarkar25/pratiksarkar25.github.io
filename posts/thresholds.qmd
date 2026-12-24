@@ -1,0 +1,38 @@
+---
+title: "When a better F1 score hides a missed alert"
+topic: Experiments
+date: 2026-12-24
+cover: threshold
+summary: "A reproducible threshold sweep on eight synthetic alerts, with precision and recall side by side."
+---
+If the score cutoff rises, fewer alerts reach the on-call engineer. That sounds appealing until one of the filtered alerts is a real incident. Here is a small example you can reproduce with plain Python.
+
+## Eight synthetic alerts
+
+The first value in each pair is a score. The second is the ground truth, where 1 indicates a real incident. These numbers are synthetic and deliberately small enough to check by hand.
+
+```python
+events = [(.98,1), (.91,1), (.83,1), (.78,0),
+          (.72,0), (.63,0), (.55,1), (.12,0)]
+for cutoff in [.5, .7, .8]:
+    hits = [label for score, label in events if score >= cutoff]
+    p = sum(hits) / len(hits)
+    r = sum(hits) / sum(label for _, label in events)
+    print(cutoff, round(p,3), r, round(2*p*r/(p+r),3))
+```
+
+## Results
+
+| Cutoff | Precision | Recall | F1 |
+|---:|---:|---:|---:|
+| 0.50 | 0.571 | 1.00 | 0.727 |
+| 0.70 | 0.600 | 0.75 | 0.667 |
+| 0.80 | 1.000 | 0.75 | 0.857 |
+
+Moving from 0.50 to 0.80 removes three false alarms and one real incident. Precision reaches 100% because the three remaining alerts are real. Recall falls to 75% because there were four real incidents.
+
+## Choosing a cutoff
+
+F1 gives precision and recall equal weight in a harmonic mean. It has no input for the cost of a missed outage. If the team must catch every critical incident in a validation set, choose a minimum recall first and compare the remaining thresholds on alert volume.
+
+Eight examples can explain the arithmetic. For a deployment decision, repeat the sweep on a time-separated validation set and report the chosen threshold on a held-out period.

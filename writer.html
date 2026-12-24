@@ -1,0 +1,23 @@
+<section class="editor">
+<h1 class="headline">Write a post</h1>
+<p>Draft an article or experiment here. Your draft stays in this browser until you export it. Publishing requires write access to Pratik’s GitHub repository.</p>
+<form id="composer">
+<label>Title<input id="postTitle" required maxlength="140" placeholder="What did you discover?"></label>
+<label>Short summary<input id="desc" required maxlength="240" placeholder="One or two sentences for the article listing"></label>
+<div class="pair"><label>Topic<input id="topic" list="topics" required value="AIOps"><datalist id="topics"><option>AIOps</option><option>Computer Vision</option><option>Deep Learning</option><option>Experiments</option><option>Tech Insights</option><option>Research</option></datalist></label>
+<label>Publication date<input type="date" id="postDate" required></label></div>
+<div class="pair"><label>Cover illustration<select id="cover"><option value="signal">Signal peaks</option><option value="video">Video frames</option><option value="threshold">Threshold curve</option><option value="cluster">Compute cluster</option></select></label>
+<label>YouTube demo (optional)<input type="text" id="video" placeholder="Paste a YouTube link or video ID"></label></div>
+<label>Article in Markdown<textarea id="bodyText" rows="10" required placeholder="Begin with the question you wanted to answer. Use ## for a section heading."></textarea></label>
+<div class="toolbar"><button class="button outline" type="button" id="table">Insert results table</button><button type="button" class="button outline" id="code">Insert Python block</button><button type="button" class="button outline" id="preview">Preview draft</button></div>
+<p id="note">Select Experiments as the topic to include this post in the experiment archive. The preview shows basic formatting. Quarto renders the final article.</p>
+<div class="draft" hidden id="draft"></div>
+<div class="toolbar"><button type="submit" class="button">Download .qmd</button><button type="button" class="button outline" id="copy">Copy source</button><button type="button" class="button outline" id="clear">Clear draft</button></div>
+<p class="feedback" role="status" id="status"></p>
+</form>
+<h2>Publish through GitHub</h2>
+<ol><li>Download the post and check its filename. Use a new filename for each article.</li>
+<li>Open the <a href="https://github.com/PratikSarkar25/pratiksarkar25.github.io/upload/main/posts" target="_blank" rel="noopener">posts folder on GitHub</a> and upload the file.</li>
+<li>Commit the change to <code>main</code>. GitHub Actions rebuilds the public blog. Check the Actions tab for the result.</li></ol>
+</section>
+<script defer src="assets/writer.js"></script>

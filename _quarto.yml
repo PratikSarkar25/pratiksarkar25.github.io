@@ -1,0 +1,15 @@
+project:
+  type: default
+  output-dir: _rendered
+  render:
+    - posts/*.qmd
+execute:
+  enabled: false
+format:
+  html:
+    template: fragment.html
+    html-math-method: mathml
+    minimal: true
+    toc: false
+    code-copy: false
+    section-divs: false

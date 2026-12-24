@@ -1,0 +1,50 @@
+---
+title: "Root cause analysis with LLMs"
+topic: AIOps
+date: 2026-12-24
+summary: "How I use log parsing, clustering, and retrieval to trace an incident from the first alert to a testable explanation."
+cover: signal
+featured: true
+repo: LLM-Powered-Intelligent-Log-Analysis-Anomaly-Detection
+---
+A checkout request takes five seconds and returns a timeout. The alert tells us what the customer experienced. To find the cause, we need to follow that request across the services that handled it.
+
+My log analysis project gives a language model two ways to investigate. It can look up a specific event directly or search groups of related log messages. The choice depends on the question.
+
+## Start with one trace
+
+Consider these synthetic logs from a checkout service. All three entries share a request ID. I've shortened them to the fields that matter for the investigation.
+
+```text
+10:32:14.041  checkout   req=51  payment requested
+10:32:14.070  payments   req=51  waiting for connection
+10:32:19.071  payments   req=51  connection timeout
+```
+
+The gap between the last two entries is 5.001 seconds. That accounts for almost all of the observed delay. We now have a place to investigate, but the log alone cannot tell us why the connection was unavailable.
+
+## Choose the right retrieval path
+
+For a precise question like “What happened to request 51?” a direct lookup preserves the original event order. For “Have we seen this failure before?” a literal search for the request ID misses similar incidents.
+
+The second path uses Drain to group messages with the same structure. Replacing changing identifiers with placeholders makes repeated patterns easier to count. Sentence embeddings then help retrieve semantically similar messages. FAISS indexes these vectors for similarity search.
+
+| Question | Evidence to retrieve |
+|:--|:--|
+| Which request failed? | Original records with the same trace ID |
+| Is this a recurring pattern? | Template counts across time windows |
+| What else changed? | Deployments, pool metrics and traces |
+
+## Ask for a falsifiable explanation
+
+One possible explanation is that the connection pool reached its limit. A second is that a downstream service started holding connections longer. These can produce nearly identical timeout logs.
+
+I would ask the model to identify the lines supporting each hypothesis and name a measurement that could rule it out. A flat count of active connections well below the limit would make pool exhaustion less likely. A rising connection hold time would direct attention downstream.
+
+> A useful incident summary leaves the engineer with a specific next check and the evidence behind it.
+
+## Evaluate the investigation
+
+For incidents with known causes, I would compare the top three suggestions against the incident report, then audit whether each cited event really supports the explanation. Keeping those scores separate makes it possible to spot a correct guess backed by poor evidence.
+
+This walkthrough uses a constructed trace. It illustrates the investigation method without claiming production performance.
